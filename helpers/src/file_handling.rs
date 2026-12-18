@@ -92,3 +92,94 @@ pub fn find_files_by_ext_recursive(dir: &str, ext: &str) -> io::Result<Vec<PathB
 
     Ok(matching_files)
 }
+
+
+/// Copy a single file from one location to another location
+fn copy_file(src: &str, dst: &str) -> io::Result<()> {
+    let dst_path = Path::new(dst);
+
+    if let Some(parent) = dst_path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)?;
+        }
+    }
+
+    fs::copy(src, dst_path)?;
+    Ok(())
+}
+
+/// copy a dir and all of its contents to another location, optionally deleting the target
+/// dir first
+fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()> {
+    let src_path = Path::new(src);
+    let dst_path = Path::new(dst);
+
+    // Delete the destination directory first if requested and it exists
+    if delete_dst.unwrap_or(false) && dst_path.exists() {
+        fs::remove_dir_all(dst_path)?;
+    }
+
+    // Ensure the destination directory exists
+    fs::create_dir_all(dst_path)?;
+
+    for entry in fs::read_dir(src_path)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let entry_src = entry.path();
+        let entry_dst = dst_path.join(entry.file_name());
+
+        if file_type.is_dir() {
+            let next_src = entry_src.to_str().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Non-UTF-8 source path")
+            })?;
+            let next_dst = entry_dst.to_str().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Non-UTF-8 destination path")
+            })?;
+            // Pass Some(false) on recursive calls
+            copy_dir_all(next_src, next_dst, Some(false))?;
+        } else {
+            fs::copy(&entry_src, &entry_dst)?;
+        }
+    }
+
+    Ok(())
+}
+
+
+/// Copy all files in a directory that has the extension (so all .py for example)
+fn copy_files_of_type(src: &str, dst: &str, extensions: &[&str], delete_dst: Option<bool>, ) -> io::Result<()> {
+    let src_path = Path::new(src);
+    let dst_path = Path::new(dst);
+
+    // Delete the destination directory first if requested and it exists
+    if delete_dst.unwrap_or(false) && dst_path.exists() {
+        fs::remove_dir_all(dst_path)?;
+    }
+
+    // Ensure the destination directory exists
+    fs::create_dir_all(dst_path)?;
+
+    for entry in fs::read_dir(src_path)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let entry_src = entry.path();
+        let entry_dst = dst_path.join(entry.file_name());
+
+        if file_type.is_dir() {
+            let next_src = entry_src.to_str().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Non-UTF-8 source path")
+            })?;
+            let next_dst = entry_dst.to_str().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Non-UTF-8 destination path")
+            })?;
+            // Pass Some(false) on recursive calls
+            copy_files_of_type(next_src, next_dst, extensions, Some(false))?;
+        } else if let Some(ext) = entry_src.extension().and_then(|e| e.to_str()) {
+            if extensions.contains(&ext) {
+                fs::copy(&entry_src, &entry_dst)?;
+            }
+        }
+    }
+
+    Ok(())
+}

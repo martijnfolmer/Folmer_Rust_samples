@@ -1,8 +1,12 @@
+// We can declare each crate in the lib.rs, so we can include it in the toml file of other projects
+
 pub mod read_and_write;
 pub mod image;
 pub mod file_handling;
 pub mod strings;
 // pub use read_and_write::*
+
+
 
 pub fn add(left: u64, right: u64) -> u64 {
     left + right

@@ -41,7 +41,6 @@ fn write_text_file<P: AsRef<Path>>(path: P, content: &str) -> io::Result<()> {
 }
 
 
-
 // Json files
 
 #[allow(dead_code)]
