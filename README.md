@@ -7,7 +7,7 @@ The actual helper functions/crates that I import can be found in helpers/src
 
 The crates are :
 
-File handling : checking directories, moving files, copying files, etc.
-image : image handling
-read_and_write : Anything to do with opening, writing and saving files
-string : anything to do with string manipulations, finding characters in long strings, that sort of thing
+File handling : checking directories, moving files, copying files, etc.[br]
+image : image reading and manipulation[br]
+read_and_write : Anything to do with opening, writing and saving files[br]
+string : anything to do with string manipulations, finding characters in long strings, that sort of thing[br]
