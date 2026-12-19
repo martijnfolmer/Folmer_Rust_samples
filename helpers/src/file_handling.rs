@@ -93,7 +93,7 @@ pub fn find_files_by_ext_recursive(dir: &str, ext: &str) -> io::Result<Vec<PathB
     Ok(matching_files)
 }
 
-
+#[allow(dead_code)]
 /// Copy a single file from one location to another location
 fn copy_file(src: &str, dst: &str) -> io::Result<()> {
     let dst_path = Path::new(dst);
@@ -108,6 +108,7 @@ fn copy_file(src: &str, dst: &str) -> io::Result<()> {
     Ok(())
 }
 
+#[allow(dead_code)]
 /// copy a dir and all of its contents to another location, optionally deleting the target
 /// dir first
 fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()> {
@@ -145,7 +146,7 @@ fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()
     Ok(())
 }
 
-
+#[allow(dead_code)]
 /// Copy all files in a directory that has the extension (so all .py for example)
 fn copy_files_of_type(src: &str, dst: &str, extensions: &[&str], delete_dst: Option<bool>, ) -> io::Result<()> {
     let src_path = Path::new(src);
