@@ -2,6 +2,8 @@
 #![allow(unused_imports)]
 #![allow(unused_variables)]
 
+use std::collections::HashMap;
+use std::hash::RandomState;
 use std::time::{Instant, Duration};
 
 // General in lib.rs
@@ -19,20 +21,21 @@ use helpers::file_handling::{find_files_by_ext, find_files_by_ext_recursive,
                              list_files, list_files_recursive, file_exists};
 
 // Strings quote
-use helpers::strings::{levenshtein, levenshtein_fast, random_string};
+use helpers::strings::{levenshtein, levenshtein_fast, random_string, string_to_trigram,
+                       count_unique_words, get_all_words};
 
 fn main() {
 
     // File handling crate
-    let now = Instant::now();
-    file_handling_crate();
-    println!("Elapsed time file handling : {} ms", now.elapsed().as_millis());
+    // let now = Instant::now();
+    // file_handling_crate();
+    // println!("Elapsed time file handling : {} ms", now.elapsed().as_millis());
 
 
     // Strings crate
-    // let now = Instant::now();
-    // strings_crate();
-    // println!("Elapsed time strings {} ms", now.elapsed().as_millis());
+    let now = Instant::now();
+    strings_crate();
+    println!("Elapsed time strings {} ms", now.elapsed().as_millis());
 }
 
 fn read_write_create() {
@@ -62,32 +65,45 @@ fn file_handling_crate() {
 struct StringPair(String, String);
 
 fn strings_crate() {
-    let str1 = "Martijn";
-    let str2 = "Martin";
 
-    println!("{:?}", levenshtein(str1, str2));
+    /////////////////////////////
+    // All Levenshtein distances
+    /////////////////////////////
 
-    let mut all_str : Vec<StringPair> = Vec::new();
-    for _ in 0..100{
-        all_str.push(StringPair(random_string(10), random_string(10)));
-    }
+    // let str1 = "Martijn";
+    // let str2 = "Martin";
+    //
+    // println!("{:?}", levenshtein(str1, str2));
+    //
+    // let mut all_str : Vec<StringPair> = Vec::new();
+    // for _ in 0..100{
+    //     all_str.push(StringPair(random_string(10), random_string(10)));
+    // }
+    //
+    // let mut total_time_normal : Duration = Duration::new(0, 0);
+    // let mut total_time_fast: Duration  = Duration::new(0, 0);
+    //
+    // let now = Instant::now();
+    // for pair in all_str.iter(){
+    //     levenshtein(&pair.0, &pair.1);
+    // }
+    // total_time_normal += now.elapsed();
+    //
+    // let now = Instant::now();
+    // for pair in all_str.iter() {
+    //     levenshtein_fast(&pair.0, &pair.1);
+    // }
+    // total_time_fast += now.elapsed();
+    //
+    // println!("normal levenshtein time {:?}", total_time_normal);
+    // println!("fast levenshtein  time {:?}", total_time_fast);
 
-    let mut total_time_normal : Duration = Duration::new(0, 0);
-    let mut total_time_fast: Duration  = Duration::new(0, 0);
 
-    let now = Instant::now();
-    for pair in all_str.iter(){
-        levenshtein(&pair.0, &pair.1);
-    }
-    total_time_normal += now.elapsed();
 
-    let now = Instant::now();
-    for pair in all_str.iter() {
-        levenshtein_fast(&pair.0, &pair.1);
-    }
-    total_time_fast += now.elapsed();
+    println!("{:?}", string_to_trigram("Martijn"));
+    println!("{:?}", count_unique_words("Martijn Martijn Martin, ..... !!!!, Martijn"));
+    println!("{:?}", get_all_words("Martijn Martijn Martin, ..... !!!!, Martijn"));
 
-    println!("normal levenshtein time {:?}", total_time_normal);
-    println!("fast levenshtein  time {:?}", total_time_fast);
+
 
 }
