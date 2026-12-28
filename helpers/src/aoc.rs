@@ -1,7 +1,6 @@
 #![allow(dead_code)] // Usefull for not getting warnings for not using certain helper functions
 
 /// Advent of code functions
-
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, BufRead};
@@ -85,7 +84,7 @@ where
 }
 
 /// Fins all the coordinates of a specific char inside of the input of the puzzle (so a grid)
-pub fn get_coordinates_of_char(input : &[String], char_to_find : char) -> Vec<(isize, isize)> {
+pub fn get_coordinates_of_char(input: &[String], char_to_find: char) -> Vec<(isize, isize)> {
     let mut all_locs: Vec<(isize, isize)> = Vec::new();
     for (row, line) in input.iter().enumerate() {
         let locs = line.char_indices().filter_map(|(col, c)| {
@@ -100,7 +99,6 @@ pub fn get_coordinates_of_char(input : &[String], char_to_find : char) -> Vec<(i
     }
     all_locs
 }
-
 
 /// Get all the indexes of a certain char inside a line
 pub fn get_indices_of_char(line: &str, char_to_find: char) -> Vec<usize> {
@@ -142,45 +140,103 @@ pub fn split_by_char(input: &str, delimiter: char) -> Vec<&str> {
     input.split(delimiter).collect()
 }
 
+/// Generate all permutations of a fixed length r without repeating elements.
+///
+/// Each element from items can appear at most once in a given permutation.
+/// Order matters, so [1, 2] and [2, 1] are treated as distinct.
+///
+/// Returns vec![vec![]] if r is 0, or an empty Vec if r exceeds items.len().
+pub fn permutations_without_replacement_fixed_length<T: Clone>(items: &[T], r: usize) -> Vec<Vec<T>> {
+    if r == 0 {
+        return vec![vec![]];
+    }
 
-/// Get all permutations of a specific length
-pub fn get_permutations<'a>(items: &[&'a str], length: usize, repeat: bool) -> Vec<Vec<&'a str>> {
-    let mut results = Vec::new();
-    let mut current = Vec::with_capacity(length);
-    let mut used = vec![false; items.len()];
+    let mut permutations = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        let mut remaining = Vec::with_capacity(items.len() - 1);
+        remaining.extend_from_slice(&items[..i]);
+        remaining.extend_from_slice(&items[i + 1..]);
 
-    backtrack(items, length, repeat, &mut used, &mut current, &mut results);
-    results
+        for mut perm in permutations_without_replacement_fixed_length(&remaining, r - 1) {
+            let mut next = Vec::with_capacity(perm.len() + 1);
+            next.push(item.clone());
+            next.append(&mut perm);
+            permutations.push(next);
+        }
+    }
+    permutations
 }
 
-fn backtrack<'a>(
-    items: &[&'a str],
-    length: usize,
-    repeat: bool,
-    used: &mut Vec<bool>,
-    current: &mut Vec<&'a str>,
-    results: &mut Vec<Vec<&'a str>>,
-) {
-    if current.len() == length {
-        results.push(current.clone());
-        return;
+/// Generate all permutations of length 0 up to r without repeating elements.
+///
+/// Each element from items can appear at most once in a given permutation.
+/// Includes the empty permutation vec![] as well as all shorter permutations
+/// up to length r.
+pub fn permutations_without_replacement_non_fixed_length<T: Clone>(items: &[T], r: usize) -> Vec<Vec<T>> {
+    if r == 0 {
+        return vec![vec![]];
     }
 
-    for (i, &item) in items.iter().enumerate() {
-        if !repeat && used[i] {
-            continue;
-        }
+    let mut permutations = vec![vec![]];
+    for (i, item) in items.iter().enumerate() {
+        let mut remaining = Vec::with_capacity(items.len() - 1);
+        remaining.extend_from_slice(&items[..i]);
+        remaining.extend_from_slice(&items[i + 1..]);
 
-        if !repeat {
-            used[i] = true;
-        }
-        current.push(item);
-
-        backtrack(items, length, repeat, used, current, results);
-
-        current.pop();
-        if !repeat {
-            used[i] = false;
+        for mut perm in permutations_without_replacement_non_fixed_length(&remaining, r - 1) {
+            let mut next = Vec::with_capacity(perm.len() + 1);
+            next.push(item.clone());
+            next.append(&mut perm);
+            permutations.push(next);
         }
     }
+    permutations
+}
+
+/// Generate all permutations of a fixed length r with repeating elements allowed.
+///
+/// Each element from items can be chosen multiple times in the same permutation.
+/// Returns vec![vec![]] if r is 0.
+pub fn permutations_with_replacement_fixed_length<T: Clone>(items: &[T], r: usize) -> Vec<Vec<T>> {
+    if r == 0 {
+        return vec![vec![]];
+    }
+
+    let mut permutations = Vec::new();
+    for item in items {
+        for mut perm in permutations_with_replacement_fixed_length(items, r - 1) {
+            let mut next = Vec::with_capacity(perm.len() + 1);
+            next.push(item.clone());
+            next.append(&mut perm);
+            permutations.push(next);
+        }
+    }
+    permutations
+}
+
+/// Generate all permutations of length 0 up to r with repeating elements allowed.
+///
+/// Each element from items can be chosen multiple times in the same permutation.
+/// Includes all permutations of size 0, 1, ..., r ordered from shortest to longest
+/// without producing duplicate shorter permutations.
+pub fn permutations_with_replacement_non_fixed_length<T: Clone>(items: &[T], r: usize) -> Vec<Vec<T>> {
+    if r == 0 {
+        return vec![vec![]];
+    }
+
+    let shorter_perms = permutations_with_replacement_non_fixed_length(items, r - 1);
+    let mut permutations = shorter_perms.clone();
+
+    for perm in &shorter_perms {
+        if perm.len() == r - 1 {
+            for item in items {
+                let mut next = Vec::with_capacity(perm.len() + 1);
+                next.push(item.clone());
+                next.extend_from_slice(perm);
+                permutations.push(next);
+            }
+        }
+    }
+
+    permutations
 }
