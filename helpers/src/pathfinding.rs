@@ -96,19 +96,19 @@ pub fn bfs_node_graph<'a>(_node_graph: &HashMap<&'a str, HashSet<&'a str>>, _sta
 
 /// Maps each node in a rectangular grid graph (with N, E, S, W connections) to
 /// an (x, y) coordinate pair. We use grid coordinates. The node graph must be bidirectional,
-/// so 'node' : 'hashset of nodes that it is connected to'
+/// so 'node name' : 'hashset of node names that it is connected to'
 ///
 /// Corners are identified as nodes with exactly 2 neighbors. An arbitrary corner
 /// becomes (0, 0), its nearest corner becomes (width, 0), and every other
 /// node's coordinates are derived from its distances to those two corners
-fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>) -> HashMap<&'a str, (u64, u64)> {
+pub fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>) -> HashMap<&'a str, (u64, u64)> {
     // Choose a corner node (nodes with 2 neighbors)
     let all_corners: Vec<&'a str> = node_graph
         .iter()
         .filter_map(|(&key, value)| (value.len() == 2).then_some(key))
         .collect();
 
-    // First corner becomes (0, 0) (arbitrary; rotations/mirroring checked later)
+    // First corner becomes (0, 0) (arbitrary, rotations/mirroring checked later)
     let first_corner : &str = all_corners[0];
     let dist_from_corner : HashMap<&str, u64> = node_distance_node_graph(node_graph, first_corner);
 
