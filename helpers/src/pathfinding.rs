@@ -22,7 +22,7 @@ use std::collections::{HashSet, HashMap, VecDeque};
 /// The node graph needs to be bidirectional, so 'node name' : 'hashset of all node names it is connected to'
 ///
 /// NOTE : this does not take cost into account, assuming each edge has the same cost
-fn edge_distance_node_graph<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>, start: &'a str, ) -> HashMap<&'a str, u64>{
+pub fn node_distance_node_graph<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>, start: &'a str, ) -> HashMap<&'a str, u64>{
     let mut distances: HashMap<&str, u64> = HashMap::new();
     distances.insert(start, 0);
 
