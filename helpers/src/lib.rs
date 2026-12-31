@@ -5,6 +5,7 @@ pub mod image;
 pub mod file_handling;
 pub mod strings;
 pub mod aoc;
+pub mod pathfinding;
 // pub use read_and_write::*
 
 
