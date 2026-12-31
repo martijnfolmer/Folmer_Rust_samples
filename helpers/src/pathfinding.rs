@@ -48,3 +48,48 @@ pub fn node_distance_node_graph<'a>(node_graph: &HashMap<&'a str, HashSet<&'a st
     distances
 }
 
+
+/// Finds a shortest unweighted path from _start to _end in _node_graph using
+/// breadth-first search (BFS).
+///
+/// Returns a vector of node labels representing the path with the fewest edges,
+/// or an empty vector if no path exists or if either _start or _end_ is missing
+/// from _node_graph.
+pub fn bfs_node_graph<'a>(_node_graph: &HashMap<&'a str, HashSet<&'a str>>, _start: &'a str, _end: &'a str) -> Vec<&'a str> {
+
+    // Check if start and end are actually in the node graph
+    if !_node_graph.contains_key(_start) || !_node_graph.contains_key(_end) {
+        return Vec::new();
+    }
+
+    // if start and end are the same location, the path is simple
+    if _start == _end {
+        return vec![_start];
+    }
+
+    let mut queue: VecDeque<(&'a str, Vec<&'a str>)> = VecDeque::new();
+    queue.push_back((_start, vec![_start]));
+
+    let mut visited: HashSet<&'a str> = HashSet::from([_start]);
+
+    while let Some((current_node, path)) = queue.pop_front() {
+        if let Some(neighbors) = _node_graph.get(current_node) {
+            for &neighbor in neighbors {
+                if neighbor == _end {
+                    let mut result = path;
+                    result.push(neighbor);
+                    return result;
+                }
+
+                if visited.insert(neighbor) {
+                    let mut next_path = path.clone();
+                    next_path.push(neighbor);
+                    queue.push_back((neighbor, next_path));
+                }
+            }
+        }
+    }
+
+    Vec::new()
+}
+
