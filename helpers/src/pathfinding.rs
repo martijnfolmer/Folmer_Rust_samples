@@ -1,9 +1,7 @@
 #![allow(dead_code)] // Usefull for not getting warnings for not using certain helper functions
 
-
 /// Everything to do with pathfinding, so A*, breadth first, grids, etc.
-
-use std::collections::{HashSet, HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 /// Done:
 /// find all node distances from a starting node
@@ -24,7 +22,10 @@ use std::collections::{HashSet, HashMap, VecDeque};
 /// The node graph needs to be bidirectional, so 'node name' : 'hashset of all node names it is connected to'
 ///
 /// NOTE : this does not take cost into account, assuming each edge has the same cost
-pub fn node_distance_node_graph<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>, start: &'a str, ) -> HashMap<&'a str, u64>{
+pub fn node_distance_node_graph<'a>(
+    node_graph: &HashMap<&'a str, HashSet<&'a str>>,
+    start: &'a str,
+) -> HashMap<&'a str, u64> {
     let mut distances: HashMap<&str, u64> = HashMap::new();
     distances.insert(start, 0);
 
@@ -50,15 +51,17 @@ pub fn node_distance_node_graph<'a>(node_graph: &HashMap<&'a str, HashSet<&'a st
     distances
 }
 
-
 /// Finds a shortest unweighted path from _start to _end in _node_graph using
 /// breadth-first search (BFS).
 ///
 /// Returns a vector of node labels representing the path with the fewest edges,
 /// or an empty vector if no path exists or if either _start or _end_ is missing
 /// from _node_graph.
-pub fn bfs_node_graph<'a>(_node_graph: &HashMap<&'a str, HashSet<&'a str>>, _start: &'a str, _end: &'a str) -> Vec<&'a str> {
-
+pub fn bfs_node_graph<'a>(
+    _node_graph: &HashMap<&'a str, HashSet<&'a str>>,
+    _start: &'a str,
+    _end: &'a str,
+) -> Vec<&'a str> {
     // Check if start and end are actually in the node graph
     if !_node_graph.contains_key(_start) || !_node_graph.contains_key(_end) {
         return Vec::new();
@@ -95,7 +98,6 @@ pub fn bfs_node_graph<'a>(_node_graph: &HashMap<&'a str, HashSet<&'a str>>, _sta
     Vec::new()
 }
 
-
 /// Maps each node in a rectangular grid graph (with N, E, S, W connections) to
 /// an (x, y) coordinate pair. We use grid coordinates. The node graph must be bidirectional,
 /// so 'node name' : 'hashset of node names that it is connected to'
@@ -103,7 +105,9 @@ pub fn bfs_node_graph<'a>(_node_graph: &HashMap<&'a str, HashSet<&'a str>>, _sta
 /// Corners are identified as nodes with exactly 2 neighbors. An arbitrary corner
 /// becomes (0, 0), its nearest corner becomes (width, 0), and every other
 /// node's coordinates are derived from its distances to those two corners
-pub fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<&'a str>>) -> HashMap<&'a str, (u64, u64)> {
+pub fn node_graph_to_grid_coordinates<'a>(
+    node_graph: &HashMap<&'a str, HashSet<&'a str>>,
+) -> HashMap<&'a str, (u64, u64)> {
     // Choose a corner node (nodes with 2 neighbors)
     let all_corners: Vec<&'a str> = node_graph
         .iter()
@@ -111,15 +115,16 @@ pub fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<
         .collect();
 
     // First corner becomes (0, 0) (arbitrary, rotations/mirroring checked later)
-    let first_corner : &str = all_corners[0];
-    let dist_from_corner : HashMap<&str, u64> = node_distance_node_graph(node_graph, first_corner);
+    let first_corner: &str = all_corners[0];
+    let dist_from_corner: HashMap<&str, u64> = node_distance_node_graph(node_graph, first_corner);
 
     // Adjacent corner (closest other corner to first_corner)
-    let adjacent_corner : &str = *all_corners[1..]
+    let adjacent_corner: &str = *all_corners[1..]
         .iter()
         .min_by_key(|&&c| dist_from_corner[c])
         .expect("grid must have at least two corners"); // this really shouldn't happen if we have a normal grid
-    let dist_adjacent_corner : HashMap<&str, u64> = node_distance_node_graph(node_graph, adjacent_corner);
+    let dist_adjacent_corner: HashMap<&str, u64> =
+        node_distance_node_graph(node_graph, adjacent_corner);
 
     // Width of the grid
     let width = dist_from_corner[adjacent_corner];
@@ -137,22 +142,19 @@ pub fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<
     all_coordinates
 }
 
-
-
 /// Grids
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)] // so we can do things like add to hashset and compare
 pub struct Coord(usize, usize);
 
 /// Get the locations of a certain character in a grid of characters
-pub fn get_all_char_grid(grid : &Vec<Vec<char>>, character_to_find : char) -> Vec<Coord>{
-
+pub fn get_all_char_grid(grid: &Vec<Vec<char>>, character_to_find: char) -> Vec<Coord> {
     let mut all_coor: Vec<Coord> = Vec::new();
     let height = grid.len();
     let width = grid[0].len();
 
     for xco in 0..width {
         for yco in 0..height {
-            if grid[yco][xco] == character_to_find{
+            if grid[yco][xco] == character_to_find {
                 all_coor.push(Coord(xco, yco))
             }
         }
@@ -160,18 +162,16 @@ pub fn get_all_char_grid(grid : &Vec<Vec<char>>, character_to_find : char) -> Ve
 
     all_coor
 }
-
 
 /// Get the locations of all characters in a characters_to_find that are inside of grid
-pub fn get_all_chars_grid(grid : &Vec<Vec<char>>, characters_to_find : Vec<char>) -> Vec<Coord>{
-
+pub fn get_all_chars_grid(grid: &Vec<Vec<char>>, characters_to_find: Vec<char>) -> Vec<Coord> {
     let mut all_coor: Vec<Coord> = Vec::new();
     let height = grid.len();
     let width = grid[0].len();
 
     for xco in 0..width {
         for yco in 0..height {
-            if characters_to_find.contains(&grid[yco][xco]){
+            if characters_to_find.contains(&grid[yco][xco]) {
                 all_coor.push(Coord(xco, yco))
             }
         }
@@ -179,12 +179,15 @@ pub fn get_all_chars_grid(grid : &Vec<Vec<char>>, characters_to_find : Vec<char>
 
     all_coor
 }
-
-
 
 /// Find how many steps it takes in a grid to go from start_loc to end_loc, using forward propagation
 /// unweighted, so the first one we find will get there
-pub fn path_distance_grid(grid: &Vec<Vec<char>>, start_loc: Coord, end_loc: Coord, wall_char: char) -> Option<i32> {
+pub fn path_distance_grid(
+    grid: &Vec<Vec<char>>,
+    start_loc: Coord,
+    end_loc: Coord,
+    wall_char: char,
+) -> Option<i32> {
     if start_loc == end_loc {
         return Some(0);
     }
@@ -224,8 +227,5 @@ pub fn path_distance_grid(grid: &Vec<Vec<char>>, start_loc: Coord, end_loc: Coor
         }
     }
 
-    None // Return None if the shelter is completely blocked off
+    None // Return None if target is completely blocked off
 }
-
-
-
