@@ -95,7 +95,7 @@ pub fn find_files_by_ext_recursive(dir: &str, ext: &str) -> io::Result<Vec<PathB
 
 #[allow(dead_code)]
 /// Copy a single file from one location to another location
-fn copy_file(src: &str, dst: &str) -> io::Result<()> {
+pub fn copy_file(src: &str, dst: &str) -> io::Result<()> {
     let dst_path = Path::new(dst);
 
     if let Some(parent) = dst_path.parent() {
@@ -111,7 +111,7 @@ fn copy_file(src: &str, dst: &str) -> io::Result<()> {
 #[allow(dead_code)]
 /// copy a dir and all of its contents to another location, optionally deleting the target
 /// dir first
-fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()> {
+pub fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()> {
     let src_path = Path::new(src);
     let dst_path = Path::new(dst);
 
@@ -148,7 +148,7 @@ fn copy_dir_all(src: &str, dst: &str, delete_dst: Option<bool>) -> io::Result<()
 
 #[allow(dead_code)]
 /// Copy all files in a directory that has the extension (so all .py for example)
-fn copy_files_of_type(src: &str, dst: &str, extensions: &[&str], delete_dst: Option<bool>, ) -> io::Result<()> {
+pub fn copy_files_of_type(src: &str, dst: &str, extensions: &[&str], delete_dst: Option<bool>, ) -> io::Result<()> {
     let src_path = Path::new(src);
     let dst_path = Path::new(dst);
 
@@ -180,6 +180,41 @@ fn copy_files_of_type(src: &str, dst: &str, extensions: &[&str], delete_dst: Opt
                 fs::copy(&entry_src, &entry_dst)?;
             }
         }
+    }
+
+    Ok(())
+}
+
+#[allow(dead_code)]
+/// Deleting file
+pub fn delete_file(src: &str) -> io::Result<()> {
+    fs::remove_file(src)?;
+    Ok(())
+}
+
+#[allow(dead_code)]
+/// Deleting directory, as well as its contents
+pub fn delete_dir(src: &str) -> io::Result<()> {
+    fs::remove_dir_all(src)?;
+    Ok(())
+}
+
+#[allow(dead_code)]
+/// Delete all files of a certain type inside a directory, optionally recursively so we look in all submaps as well
+pub fn delete_files_of_type(src: &str, extensions: &[&str], recursive : bool) -> io::Result<()> {
+    let mut all_files: Vec<PathBuf> = Vec::new();
+
+    for extension in extensions {
+        let mut files_for_ext = if recursive {
+            find_files_by_ext_recursive(src, extension)?
+        } else {
+            find_files_by_ext(src, extension)?
+        };
+        all_files.append(&mut files_for_ext);
+    }
+
+    for file in all_files {
+        fs::remove_file(file)?;
     }
 
     Ok(())
