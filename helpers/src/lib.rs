@@ -6,6 +6,7 @@ pub mod file_handling;
 pub mod strings;
 pub mod aoc;
 pub mod pathfinding;
+pub mod algorithms;
 // pub use read_and_write::*
 
 
