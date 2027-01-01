@@ -7,13 +7,15 @@ use std::collections::{HashSet, HashMap, VecDeque};
 
 /// Done:
 /// find all node distances from a starting node
+/// forward propagation find path length
+/// breadth first search using node graphs
+/// find all characters belonging to a certain char in a grid
 
 ///Todo :
-/// breadth first search using node graphs
 /// node graph search using costs
 /// a star pathfinding
 /// a star with costs
-/// grids a star
+/// grids a star (return path coordinates)
 
 /// Calculates the distances from one node in a node graph to every other node it can reach
 /// returns a hashmap with the node names it can reach as keys, and the travelled distance it
@@ -134,3 +136,96 @@ pub fn node_graph_to_grid_coordinates<'a>(node_graph: &HashMap<&'a str, HashSet<
 
     all_coordinates
 }
+
+
+
+/// Grids
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)] // so we can do things like add to hashset and compare
+pub struct Coord(usize, usize);
+
+/// Get the locations of a certain character in a grid of characters
+pub fn get_all_char_grid(grid : &Vec<Vec<char>>, character_to_find : char) -> Vec<Coord>{
+
+    let mut all_coor: Vec<Coord> = Vec::new();
+    let height = grid.len();
+    let width = grid[0].len();
+
+    for xco in 0..width {
+        for yco in 0..height {
+            if grid[yco][xco] == character_to_find{
+                all_coor.push(Coord(xco, yco))
+            }
+        }
+    }
+
+    all_coor
+}
+
+
+/// Get the locations of all characters in a characters_to_find that are inside of grid
+pub fn get_all_chars_grid(grid : &Vec<Vec<char>>, characters_to_find : Vec<char>) -> Vec<Coord>{
+
+    let mut all_coor: Vec<Coord> = Vec::new();
+    let height = grid.len();
+    let width = grid[0].len();
+
+    for xco in 0..width {
+        for yco in 0..height {
+            if characters_to_find.contains(&grid[yco][xco]){
+                all_coor.push(Coord(xco, yco))
+            }
+        }
+    }
+
+    all_coor
+}
+
+
+
+/// Find how many steps it takes in a grid to go from start_loc to end_loc, using forward propagation
+/// unweighted, so the first one we find will get there
+pub fn path_distance_grid(grid: &Vec<Vec<char>>, start_loc: Coord, end_loc: Coord, wall_char: char) -> Option<i32> {
+    if start_loc == end_loc {
+        return Some(0);
+    }
+
+    let height = grid.len() as i32;
+    let width = grid[0].len() as i32;
+
+    let directions: [(i32, i32); 4] = [(1, 0), (0, -1), (-1, 0), (0, 1)];
+
+    let mut visited: HashSet<Coord> = HashSet::new();
+    visited.insert(start_loc);
+
+    // Store ((x, y), current_steps) in the queue
+    let mut queue: VecDeque<(Coord, i32)> = VecDeque::new();
+    queue.push_back((start_loc, 0));
+
+    while let Some((Coord(x, y), steps)) = queue.pop_front() {
+        for (dx, dy) in directions {
+            let nx = x as i32 + dx;
+            let ny = y as i32 + dy;
+
+            // Check grid boundaries
+            if nx >= 0 && nx < width && ny >= 0 && ny < height {
+                let next_coord = Coord(nx as usize, ny as usize);
+
+                // Check if we reached the target
+                if next_coord == end_loc {
+                    return Some(steps + 1);
+                }
+
+                // Check for walls ('#') and whether we already visited this cell
+                if grid[next_coord.1][next_coord.0] != wall_char && !visited.contains(&next_coord) {
+                    visited.insert(next_coord);
+                    queue.push_back((next_coord, steps + 1));
+                }
+            }
+        }
+    }
+
+    None // Return None if the shelter is completely blocked off
+}
+
+
+
